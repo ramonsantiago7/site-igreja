@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+    <h2>Chat 💬</h2>
+
+    <input id="mensagem" placeholder="Digite sua mensagem">
+    <button onclick="enviar()">Enviar</button>
+
+    <ul id="chat"></ul>
+  </div>
+
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+  <script>
+  if (!localStorage.getItem("usuario")) {
+    window.location.href = "login.html";
+  }
+
+  const socket = io("http://localhost:3000");
+  const chat = document.getElementById("chat");
+
+  // carregar histórico
+  async function carregarMensagens() {
+    const res = await fetch("http://localhost:3000/mensagens");
+    const dados = await res.json();
+
+    chat.innerHTML = "";
+
+    dados.forEach(msg => {
+      adicionarMensagem(msg.usuario, msg.mensagem);
+    });
+
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  // função padrão pra adicionar mensagem
+  function adicionarMensagem(usuario, texto) {
+    const li = document.createElement("li");
+    li.innerHTML = `<strong>${usuario}:</strong> ${texto}`;
+    chat.appendChild(li);
+  }
+
+  // enviar mensagem
+  function enviar() {
+    const input = document.getElementById("mensagem");
+    const texto = input.value;
+    const usuario = localStorage.getItem("usuario");
+
+    if (!texto) return;
+
+    socket.emit("mensagem", { usuario, texto });
+
+    input.value = "";
+  }
+
+  // receber mensagem em tempo real
+  socket.on("mensagem", (msg) => {
+    adicionarMensagem(msg.usuario, msg.texto);
+    chat.scrollTop = chat.scrollHeight;
+  });
+
+  // carregar histórico ao abrir
+  carregarMensagens();
+</script>
+</body>
+</html>
