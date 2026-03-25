@@ -12,10 +12,11 @@ app.use(express.json());
 
 // conexão com banco
 const db = mysql.createConnection({
-  host: "localhost",
-  user: "root",
-  password: "r4m0Nz11N.",
-  database: "igreja"
+  host: process.env.MYSQLHOST,
+  user: process.env.MYSQLUSER,
+  password: process.env.MYSQLPASSWORD,
+  database: process.env.MYSQLDATABASE,
+  port: process.env.MYSQLPORT
 });
 
 db.connect(err => {
@@ -84,8 +85,10 @@ app.get("/mensagens", (req, res) => {
   });
 });
 
-server.listen(3000, () => {
-  console.log("Servidor rodando com chat 🚀");
+const PORT = process.env.PORT || 3000;
+
+server.listen(PORT, () => {
+  console.log("Servidor rodando 🚀");
 });
 
 app.post("/login", (req, res) => {
